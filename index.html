@@ -235,7 +235,7 @@
         <div id="auth-signin-form" class="space-y-2.5">
           <div>
             <label class="text-[11px] font-bold text-slate-200">Email Address</label>
-            <input type="email" id="login-email" placeholder="name@example.com" value="john.doe@gmail.com"
+            <input type="email" id="login-email" placeholder="name@example.com" value="nileshmandape@gmail.com"
                    class="mt-1 w-full bg-white/95 text-slate-900 text-xs rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm">
           </div>
 
@@ -246,7 +246,7 @@
                 Forgot password?
               </button>
             </div>
-            <input type="password" id="login-password" placeholder="••••••••" value="password123"
+            <input type="password" id="login-password" placeholder="••••••••" value="1978"
                    class="mt-1 w-full bg-white/95 text-slate-900 text-xs rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 shadow-sm">
           </div>
 
@@ -1208,20 +1208,26 @@
     }
 
     // State (Per-User Isolated Storage + Admin Approval System)
-    const ADMIN_EMAIL = 'john.doe@gmail.com';
-    let accounts = safeStorageGet('life_os_accounts', {
-      'john.doe@gmail.com': { name: 'John Doe (Admin)', password: 'password123', email: 'john.doe@gmail.com', provider: 'Google', role: 'admin', status: 'approved', createdAt: Date.now() }
-    });
-    // Ensure Admin account always has admin role & approved status
-    if (accounts[ADMIN_EMAIL]) {
+    const ADMIN_EMAIL = 'nileshmandape@gmail.com';
+    let accounts = safeStorageGet('life_os_accounts', {});
+    // Always ensure Owner/Admin account exists with admin role & approved status
+    if (!accounts[ADMIN_EMAIL]) {
+      accounts[ADMIN_EMAIL] = { name: 'Nilesh Mandape (Admin)', password: '1978', email: ADMIN_EMAIL, provider: 'Google', role: 'admin', status: 'approved', createdAt: Date.now() };
+    } else {
       accounts[ADMIN_EMAIL].role = 'admin';
       accounts[ADMIN_EMAIL].status = 'approved';
+      if (!accounts[ADMIN_EMAIL].password) accounts[ADMIN_EMAIL].password = '1978';
     }
+    // Remove admin role from old placeholder account if present
+    if (accounts['john.doe@gmail.com']) {
+      accounts['john.doe@gmail.com'].role = 'user';
+    }
+    safeStorageSet('life_os_accounts', accounts);
 
     let authSession = safeStorageGet('life_os_auth_session', {
       isLoggedIn: true,
       rememberMe: true,
-      user: { name: accounts[ADMIN_EMAIL]?.name || 'John Doe (Admin)', email: ADMIN_EMAIL, role: 'admin' }
+      user: { name: accounts[ADMIN_EMAIL].name, email: ADMIN_EMAIL, role: 'admin' }
     });
 
     let currentUser = authSession.isLoggedIn ? authSession.user : null;
