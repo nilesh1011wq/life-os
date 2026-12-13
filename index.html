@@ -718,18 +718,19 @@
             </div>
           </div>
 
-          <!-- Google Authenticator (2FA) Personalized Vault Protection -->
-          <div class="p-3 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 text-xs space-y-2">
+          <!-- ADMIN APPROVAL QUEUE (Visible to Admin Only) -->
+          <div id="admin-approval-panel" class="hidden p-3 rounded-2xl bg-amber-50/90 border border-amber-200 text-xs space-y-2">
             <div class="font-bold text-slate-900 flex items-center justify-between">
-              <span>🔐 Google Authenticator (2FA)</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-md font-extrabold uppercase bg-slate-200 text-slate-600" id="diag-2fa-badge">OFF</span>
+              <span>🛡️ Admin Sign-Up Approvals</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-md font-extrabold bg-amber-200 text-amber-900" id="admin-pending-count">0 Pending</span>
             </div>
-            <p class="text-[11px] text-slate-600 leading-snug">
-              Link your Google Authenticator app (TOTP 6-digit codes) to personalize & protect your LIFE OS vault.
-            </p>
-            <button onclick="open2FAModal('setup')" id="btn-configure-2fa" class="w-full py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-[11px] hover:bg-indigo-500 transition shadow-sm">
-              🔐 Set Up Google Authenticator
-            </button>
+            <div id="admin-pending-list" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="pt-1 border-t border-amber-200/70 text-[10px] text-slate-500 flex justify-between">
+              <span>Approved Users: <strong class="text-slate-800" id="admin-approved-count">1</strong></span>
+              <span class="text-emerald-700 font-bold">Isolated Vaults Active</span>
+            </div>
           </div>
 
           <!-- 1,000-User + AI Chat & Activity Backtest Suite -->
@@ -1031,62 +1032,56 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- MODAL: GOOGLE AUTHENTICATOR (2FA / TOTP) SETUP & LOGIN CHALLENGE          -->
+    <!-- MODAL: GOOGLE / APPLE SIGN IN & SIGN UP PICKER                            -->
     <!-- ========================================================================= -->
-    <div id="modal-2fa" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div id="modal-social-auth" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 border border-slate-100">
         <div class="flex items-center justify-between pb-2 border-b border-slate-100">
           <div class="flex items-center gap-2">
-            <span class="text-base">🔐</span>
-            <div>
-              <h3 class="text-sm font-black text-slate-900 leading-none" id="modal-2fa-title">Google Authenticator</h3>
-              <span class="text-[10px] font-bold text-indigo-600">RFC 6238 TOTP • Personalized Vault</span>
-            </div>
+            <span class="text-base" id="social-modal-icon">🔵</span>
+            <h3 class="text-sm font-black text-slate-900" id="social-modal-title">Continue with Google</h3>
           </div>
-          <button onclick="close2FAModal()" class="text-slate-400 hover:text-slate-900 font-bold text-sm">✕</button>
+          <button onclick="closeSocialModal()" class="text-slate-400 hover:text-slate-900 font-bold text-sm">✕</button>
         </div>
-
-        <!-- SETUP VIEW -->
-        <div id="twofa-setup-view" class="space-y-3 text-xs">
-          <p class="text-[11px] text-slate-600 leading-relaxed">
-            Scan this QR code in the <strong>Google Authenticator</strong> app (or enter the key manually), then enter the 6-digit code below:
+        <div class="space-y-3 text-xs">
+          <p class="text-[11px] text-slate-500">
+            Sign in to your personalized LIFE OS vault, or create a new account (new sign-ups require Admin approval).
           </p>
-          <div class="flex flex-col items-center p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <img id="twofa-qr-img" src="" alt="Google Authenticator QR Code" class="w-36 h-36 rounded-xl bg-white p-1.5 border border-slate-200 shadow-sm">
-            <div class="w-full flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-slate-200">
-              <span class="text-[10px] font-mono font-bold text-slate-800 tracking-wider" id="twofa-secret-display">----</span>
-              <button onclick="copy2FASecret()" class="text-[10px] font-bold text-indigo-600 hover:underline">Copy Key</button>
-            </div>
+          <div>
+            <label class="font-bold text-slate-700">Full Name</label>
+            <input type="text" id="social-name-input" placeholder="e.g. Alex Rivera"
+                   class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
           </div>
           <div>
-            <label class="font-bold text-slate-700">Enter 6-Digit Google Authenticator Code</label>
-            <input type="text" id="twofa-verify-input" maxlength="6" inputmode="numeric" placeholder="000000"
-                   class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 font-mono tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-indigo-600">
+            <label class="font-bold text-slate-700" id="social-email-label">Google Email Address</label>
+            <input type="email" id="social-email-input" placeholder="name@gmail.com"
+                   class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900">
           </div>
-          <div class="flex gap-2">
-            <button onclick="verifyAndEnable2FA()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs shadow-md transition">
-              Verify & Enable 2FA
-            </button>
-            <button onclick="disable2FA()" id="btn-disable-2fa" class="hidden px-3 py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold text-xs hover:bg-rose-100 transition">
-              Disable
-            </button>
-          </div>
-        </div>
-
-        <!-- LOGIN CHALLENGE VIEW -->
-        <div id="twofa-login-view" class="hidden space-y-3 text-xs">
-          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px]">
-            🛡️ <strong>2-Step Verification Required</strong><br>
-            Open <strong>Google Authenticator</strong> and enter the 6-digit code for <strong id="twofa-login-email"></strong>.
-          </div>
-          <div>
-            <input type="text" id="twofa-login-input" maxlength="6" inputmode="numeric" placeholder="000000"
-                   class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base text-slate-900 font-mono tracking-[0.35em] text-center focus:outline-none focus:ring-2 focus:ring-indigo-600">
-          </div>
-          <button onclick="verify2FALoginCode()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white font-black text-xs shadow-md transition">
-            Unlock My LIFE OS
+          <button onclick="submitSocialAuth()" id="social-submit-btn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs shadow-md transition">
+            Continue
           </button>
         </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: PENDING ADMIN APPROVAL SCREEN                                      -->
+    <!-- ========================================================================= -->
+    <div id="modal-pending-approval" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-slate-100 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto">⏳</div>
+        <div class="space-y-1">
+          <h3 class="text-base font-black text-slate-900">Pending Admin Approval</h3>
+          <p class="text-xs text-slate-500 leading-relaxed" id="pending-approval-msg">
+            Your sign-up request has been sent to the Admin. Once approved, you'll have your own private, personalized LIFE OS workspace and history.
+          </p>
+        </div>
+        <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700" id="pending-approval-email">
+          user@example.com
+        </div>
+        <button onclick="closePendingModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs transition">
+          Back to Sign In
+        </button>
       </div>
     </div>
 
@@ -1212,16 +1207,48 @@
       }
     }
 
-    // State
-    let lifeItems = safeStorageGet('life_os_items', DEFAULT_ITEMS);
+    // State (Per-User Isolated Storage + Admin Approval System)
+    const ADMIN_EMAIL = 'john.doe@gmail.com';
     let accounts = safeStorageGet('life_os_accounts', {
-      'john.doe@gmail.com': { name: 'John Doe', password: 'password123', email: 'john.doe@gmail.com' }
+      'john.doe@gmail.com': { name: 'John Doe (Admin)', password: 'password123', email: 'john.doe@gmail.com', provider: 'Google', role: 'admin', status: 'approved', createdAt: Date.now() }
     });
+    // Ensure Admin account always has admin role & approved status
+    if (accounts[ADMIN_EMAIL]) {
+      accounts[ADMIN_EMAIL].role = 'admin';
+      accounts[ADMIN_EMAIL].status = 'approved';
+    }
+
     let authSession = safeStorageGet('life_os_auth_session', {
       isLoggedIn: true,
       rememberMe: true,
-      user: { name: 'John Doe', email: 'john.doe@gmail.com' }
+      user: { name: accounts[ADMIN_EMAIL]?.name || 'John Doe (Admin)', email: ADMIN_EMAIL, role: 'admin' }
     });
+
+    function userKey(suffix, emailOverride = null) {
+      const em = (emailOverride || (currentUser && currentUser.email) || ADMIN_EMAIL).toLowerCase();
+      return `life_os_u_${em}_${suffix}`;
+    }
+
+    let lifeItems = safeStorageGet(userKey('items', authSession.user?.email), [...DEFAULT_ITEMS]);
+    let activeSocialProvider = 'Google';
+
+    function loadUserWorkspace(email) {
+      const em = (email || ADMIN_EMAIL).toLowerCase();
+      lifeItems = safeStorageGet(userKey('items', em), [...DEFAULT_ITEMS]);
+      activityLogs = safeStorageGet(userKey('activity_log', em), [
+        { id: 'act-init-' + Date.now(), type: 'system', pillar: 'general', detail: `Initialized personalized workspace for ${em}`, timestamp: Date.now() }
+      ]);
+      dismissedRecs = safeStorageGet(userKey('dismissed_recs', em), []);
+      sevenHabitsState = safeStorageGet(userKey('seven_habits', em), {
+        mission: "Lead with integrity, protect my family's peace, and invest daily in health & deep work.",
+        checks: { h1: true, h2: true, h3: false, h4: false, h5: false, h6: false, h7: false },
+        renewal: { physical: true, mental: false, social: false, spiritual: false }
+      });
+      displayPage = 1;
+      renderAllItems();
+      updateAIMonitorAndRecommendations();
+      renderSevenHabitsUI();
+    }
 
     let currentUser = authSession.isLoggedIn ? authSession.user : null;
     let activeFilter = 'all';
@@ -1348,33 +1375,29 @@
       }
 
       if (accounts[email]) {
-        if (accounts[email].password !== password) {
+        if (accounts[email].password && accounts[email].password !== password) {
           showToast('Incorrect password. Click "Forgot password?" if needed.');
           return;
         }
-        currentUser = { name: accounts[email].name, email: email };
+        if (accounts[email].status === 'pending') {
+          showPendingApprovalModal(email, accounts[email].name);
+          return;
+        }
+        if (accounts[email].status === 'rejected') {
+          showToast('This account request was declined by the Admin.');
+          return;
+        }
+        currentUser = { name: accounts[email].name, email: email, role: accounts[email].role || 'user' };
       } else {
-        // Auto-register first time users
+        // New user via Sign In -> create Pending Approval request
         const derivedName = email.split('@')[0].replace('.', ' ');
         const capName = derivedName.charAt(0).toUpperCase() + derivedName.slice(1);
-        accounts[email] = { name: capName, password: password, email: email };
+        accounts[email] = { name: capName, password: password, email: email, provider: 'Email', role: 'user', status: 'pending', createdAt: Date.now() };
         safeStorageSet('life_os_accounts', accounts);
-        currentUser = { name: capName, email: email };
-      }
-
-      // Check if Google Authenticator (2FA) is enabled for this account
-      const twoFaCfg = get2FAConfig(email);
-      if (twoFaCfg && twoFaCfg.enabled && twoFaCfg.secret) {
-        pending2FALogin = { user: currentUser, rememberMe: rememberMe };
-        open2FAModal('login', email);
+        showPendingApprovalModal(email, capName);
         return;
       }
 
-      completeLoginSession(currentUser, rememberMe);
-    }
-
-    function completeLoginSession(userObj, rememberMe) {
-      currentUser = userObj;
       authSession = {
         isLoggedIn: true,
         rememberMe: rememberMe,
@@ -1383,63 +1406,180 @@
       };
       safeStorageSet('life_os_auth_session', authSession);
 
+      loadUserWorkspace(currentUser.email);
       updateUserUI();
-      showToast(`Welcome back, ${currentUser.name}! Auto-login saved.`);
+      showToast(`Welcome back, ${currentUser.name}! Personalized vault loaded.`);
       switchScreen('dashboard');
     }
 
-    // Sign Up Execution
+    // Sign Up Execution (Requires Admin Approval)
     function executeSignUp() {
       const name = document.getElementById('signup-name').value.trim() || 'New User';
       const email = document.getElementById('signup-email').value.trim().toLowerCase();
       const password = document.getElementById('signup-password').value;
-      const rememberMe = document.getElementById('signup-remember-me').checked;
 
       if (!email || password.length < 6) {
         showToast('Please enter a valid email and 6+ character password.');
         return;
       }
 
-      accounts[email] = { name: name, password: password, email: email };
+      const isAdmin = email === ADMIN_EMAIL;
+      accounts[email] = {
+        name: name,
+        password: password,
+        email: email,
+        provider: 'Email',
+        role: isAdmin ? 'admin' : 'user',
+        status: isAdmin ? 'approved' : 'pending',
+        createdAt: Date.now()
+      };
       safeStorageSet('life_os_accounts', accounts);
 
-      currentUser = { name: name, email: email };
-      authSession = {
-        isLoggedIn: true,
-        rememberMe: rememberMe,
-        user: currentUser,
-        lastLogin: Date.now()
-      };
-      safeStorageSet('life_os_auth_session', authSession);
+      if (!isAdmin) {
+        showPendingApprovalModal(email, name);
+        return;
+      }
 
+      currentUser = { name: name, email: email, role: 'admin' };
+      authSession = { isLoggedIn: true, rememberMe: true, user: currentUser, lastLogin: Date.now() };
+      safeStorageSet('life_os_auth_session', authSession);
+      loadUserWorkspace(email);
       updateUserUI();
-      showToast(`Account created for ${name}! Logged in.`);
+      showToast(`Admin account ready for ${name}!`);
       switchScreen('dashboard');
     }
 
     function handleSocialAuth(provider) {
-      let name = 'John Doe';
-      let email = 'john.doe@gmail.com';
-      if (provider === 'Apple') {
-        name = 'John Doe';
-        email = 'j.doe@icloud.com';
-      } else if (provider === 'Guest') {
-        name = 'Guest User';
-        email = 'guest@lifeos.local';
+      if (provider === 'Guest') {
+        showToast('Please sign up with Google, Apple, or Email for Admin approval.');
+        return;
+      }
+      activeSocialProvider = provider;
+      document.getElementById('social-modal-icon').innerText = provider === 'Google' ? '🔵' : '';
+      document.getElementById('social-modal-title').innerText = `Sign In / Sign Up with ${provider}`;
+      document.getElementById('social-email-label').innerText = `${provider} Email Address`;
+      document.getElementById('social-email-input').placeholder = provider === 'Google' ? 'name@gmail.com' : 'name@icloud.com';
+      document.getElementById('social-name-input').value = '';
+      document.getElementById('social-email-input').value = '';
+      document.getElementById('modal-social-auth').classList.remove('hidden');
+    }
+
+    function closeSocialModal() {
+      document.getElementById('modal-social-auth').classList.add('hidden');
+    }
+
+    function submitSocialAuth() {
+      const nameInput = document.getElementById('social-name-input').value.trim();
+      const email = document.getElementById('social-email-input').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        showToast(`Please enter a valid ${activeSocialProvider} email.`);
+        return;
       }
 
-      currentUser = { name: name, email: email };
-      authSession = {
-        isLoggedIn: true,
-        rememberMe: true,
-        user: currentUser,
-        lastLogin: Date.now()
-      };
-      safeStorageSet('life_os_auth_session', authSession);
+      closeSocialModal();
 
-      updateUserUI();
-      showToast(`Signed in with ${provider}! Remembered for future sessions.`);
-      switchScreen('dashboard');
+      if (accounts[email]) {
+        if (accounts[email].status === 'pending') {
+          showPendingApprovalModal(email, accounts[email].name);
+          return;
+        }
+        if (accounts[email].status === 'rejected') {
+          showToast('This account request was declined by the Admin.');
+          return;
+        }
+        currentUser = { name: accounts[email].name, email: email, role: accounts[email].role || 'user' };
+        authSession = { isLoggedIn: true, rememberMe: true, user: currentUser, lastLogin: Date.now() };
+        safeStorageSet('life_os_auth_session', authSession);
+        loadUserWorkspace(email);
+        updateUserUI();
+        showToast(`Signed in with ${activeSocialProvider}! Welcome, ${currentUser.name}.`);
+        switchScreen('dashboard');
+      } else {
+        const displayName = nameInput || email.split('@')[0];
+        const isAdmin = email === ADMIN_EMAIL;
+        accounts[email] = {
+          name: displayName,
+          password: '',
+          email: email,
+          provider: activeSocialProvider,
+          role: isAdmin ? 'admin' : 'user',
+          status: isAdmin ? 'approved' : 'pending',
+          createdAt: Date.now()
+        };
+        safeStorageSet('life_os_accounts', accounts);
+        if (!isAdmin) {
+          showPendingApprovalModal(email, displayName);
+          return;
+        }
+        currentUser = { name: displayName, email: email, role: 'admin' };
+        authSession = { isLoggedIn: true, rememberMe: true, user: currentUser, lastLogin: Date.now() };
+        safeStorageSet('life_os_auth_session', authSession);
+        loadUserWorkspace(email);
+        updateUserUI();
+        switchScreen('dashboard');
+      }
+    }
+
+    function showPendingApprovalModal(email, name) {
+      document.getElementById('pending-approval-email').innerText = `${name} (${email})`;
+      document.getElementById('modal-pending-approval').classList.remove('hidden');
+      showToast('Sign-up submitted! Waiting for Admin approval.');
+    }
+
+    function closePendingModal() {
+      document.getElementById('modal-pending-approval').classList.add('hidden');
+    }
+
+    function renderAdminApprovalPanel() {
+      const panel = document.getElementById('admin-approval-panel');
+      if (!panel) return;
+      const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.email === ADMIN_EMAIL);
+      if (!isAdmin) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const allAccs = Object.values(accounts);
+      const pending = allAccs.filter(a => a.status === 'pending');
+      const approved = allAccs.filter(a => a.status === 'approved' || !a.status);
+
+      document.getElementById('admin-pending-count').innerText = `${pending.length} Pending`;
+      document.getElementById('admin-approved-count').innerText = approved.length;
+
+      const listEl = document.getElementById('admin-pending-list');
+      if (pending.length === 0) {
+        listEl.innerHTML = `<div class="text-[11px] text-slate-500 text-center py-2">✓ No pending sign-up requests.</div>`;
+      } else {
+        listEl.innerHTML = pending.map(u => `
+          <div class="p-2 rounded-xl bg-white border border-amber-200 flex items-center justify-between gap-2">
+            <div class="overflow-hidden">
+              <div class="font-bold text-slate-900 truncate">${u.name} <span class="text-[9px] px-1 rounded bg-slate-100 text-slate-600">${u.provider || 'Email'}</span></div>
+              <div class="text-[10px] text-slate-400 truncate">${u.email}</div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="approveUserAccount('${u.email}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">✓ Approve</button>
+              <button onclick="rejectUserAccount('${u.email}')" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[10px] font-bold">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function approveUserAccount(email) {
+      if (!accounts[email]) return;
+      accounts[email].status = 'approved';
+      safeStorageSet('life_os_accounts', accounts);
+      renderAdminApprovalPanel();
+      showToast(`✓ Approved ${accounts[email].name}! They can now use their personalized LIFE OS.`);
+    }
+
+    function rejectUserAccount(email) {
+      if (!accounts[email]) return;
+      accounts[email].status = 'rejected';
+      safeStorageSet('life_os_accounts', accounts);
+      renderAdminApprovalPanel();
+      showToast(`Declined ${accounts[email].name}.`);
     }
 
     // Forgot Password Flow
@@ -1725,7 +1865,7 @@
       activityLogs.unshift(entry);
       if (activityLogs.length > 250) activityLogs = activityLogs.slice(0, 250);
       if (!skipSync) {
-        safeStorageSet('life_os_activity_log', activityLogs);
+        safeStorageSet(userKey('activity_log'), activityLogs);
         updateAIMonitorAndRecommendations();
       }
     }
@@ -1811,7 +1951,7 @@
           actionLabel: 'Complete Day 14',
           onApply: () => {
             dismissedRecs.push('rec-habit-streak');
-            safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+            safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
             document.getElementById('stat-streak-val').innerText = '🔥 14 streak alive';
             document.getElementById('stat-challenge-val').innerText = 'Completed ✓';
             logUserActivity('accept_ai_rec', 'habit', 'Completed Day 14 Cardio via AI Recommendation');
@@ -1825,7 +1965,7 @@
 
     function quickApplyRecommendation(recId, pillar, title, subtext, date, icon) {
       dismissedRecs.push(recId);
-      safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+      safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
 
       const newItem = {
         id: 'ai-rec-' + Date.now(),
@@ -1838,7 +1978,7 @@
         actionText: 'Complete'
       };
       lifeItems.unshift(newItem);
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       renderAllItems();
       logUserActivity('accept_ai_rec', pillar, `Applied AI recommendation: "${title}"`);
       showToast(`✨ AI Action Applied: ${title}`);
@@ -1847,7 +1987,7 @@
     function dismissRecommendation(recId, event) {
       if (event) event.stopPropagation();
       dismissedRecs.push(recId);
-      safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+      safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
       logUserActivity('dismiss_ai_rec', 'general', `Dismissed suggestion ${recId}`);
     }
 
@@ -1931,7 +2071,7 @@
 
     function resetAIRecommendations() {
       dismissedRecs = [];
-      safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+      safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
       logUserActivity('rescan_ai', 'general', 'Triggered full cross-pillar AI re-evaluation');
       showToast('🧠 Open-Source AI re-scanned your activity!');
     }
@@ -1940,7 +2080,7 @@
       activityLogs = [
         { id: 'act-reset', type: 'system', pillar: 'general', detail: 'Activity telemetry log reset by user', timestamp: Date.now() }
       ];
-      safeStorageSet('life_os_activity_log', activityLogs);
+      safeStorageSet(userKey('activity_log'), activityLogs);
       updateAIMonitorAndRecommendations();
       showToast('Activity telemetry log cleared.');
     }
@@ -2055,7 +2195,7 @@
       };
 
       lifeItems.unshift(newItem);
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       logUserActivity('create_item', pillar, `Added "${title}" (${subtext})`);
       renderAllItems();
       closeAddModal();
@@ -2095,7 +2235,7 @@
             actionText: 'View Scan'
           };
           lifeItems.unshift(newItem);
-          safeStorageSet('life_os_items', lifeItems);
+          safeStorageSet(userKey('items'), lifeItems);
           logUserActivity('ocr_scan_saved', 'docs', 'Scanned Netherlands Resident Card via OCR');
           renderAllItems();
           closeOCRModal();
@@ -2143,7 +2283,7 @@
       if (!currentDetailItem) return;
       logUserActivity('delete_item', currentDetailItem.pillar || 'general', `Deleted "${currentDetailItem.title}"`);
       lifeItems = lifeItems.filter(i => i.id !== currentDetailItem.id);
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       renderAllItems();
       closeDetailModal();
       showToast('Item removed from context.');
@@ -2281,7 +2421,7 @@
         });
       }
       lifeItems = benchmarkItems;
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       const tItems = performance.now();
 
       // 2. Simulate 1,000 Behavioral Activity Events in Batch Mode
@@ -2289,9 +2429,9 @@
         const p = pillars[j % pillars.length];
         logUserActivity('sim_user_action', p, `Simulated User #${j} interacted with ${p.toUpperCase()}`, true);
       }
-      safeStorageSet('life_os_activity_log', activityLogs);
+      safeStorageSet(userKey('activity_log'), activityLogs);
       dismissedRecs = [];
-      safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+      safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
       updateAIMonitorAndRecommendations();
       const tTelemetry = performance.now();
 
@@ -2360,7 +2500,7 @@
       }
 
       lifeItems = benchmarkItems;
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       displayPage = 1;
       logUserActivity('scale_benchmark', 'general', 'Injected 1,000 items for load testing');
       renderAllItems();
@@ -2371,10 +2511,10 @@
 
     function resetSampleData() {
       lifeItems = [...DEFAULT_ITEMS];
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       displayPage = 1;
       dismissedRecs = [];
-      safeStorageSet('life_os_dismissed_recs', dismissedRecs);
+      safeStorageSet(userKey('dismissed_recs'), dismissedRecs);
       const reportEl = document.getElementById('uat-benchmark-report');
       if (reportEl) reportEl.classList.add('hidden');
       logUserActivity('reset_data', 'general', 'Restored clean default dataset');
@@ -2383,210 +2523,9 @@
       showToast('Clean sample data restored.');
     }
 
-    // =========================================================================
-    // GOOGLE AUTHENTICATOR (RFC 6238 TOTP - PURE JS, WORKS ON HTTP & HTTPS)
-    // =========================================================================
-    const BASE32_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-    let pending2FASecret = null;
-    let pending2FALogin = null;
-
-    function generateBase32Secret(len = 16) {
-      let secret = '';
-      for (let i = 0; i < len; i++) {
-        secret += BASE32_CHARS[Math.floor(Math.random() * 32)];
-      }
-      return secret;
-    }
-
-    function base32ToBytes(base32) {
-      let bits = '';
-      const clean = base32.toUpperCase().replace(/[^A-Z2-7]/g, '');
-      for (let i = 0; i < clean.length; i++) {
-        const val = BASE32_CHARS.indexOf(clean[i]);
-        if (val >= 0) bits += val.toString(2).padStart(5, '0');
-      }
-      const bytes = [];
-      for (let i = 0; i + 8 <= bits.length; i += 8) {
-        bytes.push(parseInt(bits.slice(i, i + 8), 2));
-      }
-      return new Uint8Array(bytes);
-    }
-
-    function sha1Bytes(msgBytes) {
-      const ml = msgBytes.length * 8;
-      const paddedLen = Math.ceil((msgBytes.length + 9) / 64) * 64;
-      const padded = new Uint8Array(paddedLen);
-      padded.set(msgBytes);
-      padded[msgBytes.length] = 0x80;
-      const view = new DataView(padded.buffer);
-      view.setUint32(paddedLen - 4, ml, false);
-
-      let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
-      const w = new Uint32Array(80);
-
-      for (let i = 0; i < paddedLen; i += 64) {
-        for (let j = 0; j < 16; j++) w[j] = view.getUint32(i + j * 4, false);
-        for (let j = 16; j < 80; j++) {
-          const t = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16];
-          w[j] = ((t << 1) | (t >>> 31)) >>> 0;
-        }
-        let a = h0, b = h1, c = h2, d = h3, e = h4;
-        for (let j = 0; j < 80; j++) {
-          let f, k;
-          if (j < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
-          else if (j < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
-          else if (j < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
-          else { f = b ^ c ^ d; k = 0xCA62C1D6; }
-          const temp = ((((a << 5) | (a >>> 27)) >>> 0) + f + e + k + w[j]) >>> 0;
-          e = d; d = c; c = ((b << 30) | (b >>> 2)) >>> 0; b = a; a = temp;
-        }
-        h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
-      }
-      const out = new Uint8Array(20);
-      const ov = new DataView(out.buffer);
-      ov.setUint32(0, h0, false); ov.setUint32(4, h1, false); ov.setUint32(8, h2, false); ov.setUint32(12, h3, false); ov.setUint32(16, h4, false);
-      return out;
-    }
-
-    function hmacSha1(keyBytes, msgBytes) {
-      const blockSize = 64;
-      let key = keyBytes.length > blockSize ? sha1Bytes(keyBytes) : keyBytes;
-      const oKey = new Uint8Array(blockSize);
-      const iKey = new Uint8Array(blockSize);
-      for (let i = 0; i < blockSize; i++) {
-        const kb = i < key.length ? key[i] : 0;
-        oKey[i] = kb ^ 0x5c;
-        iKey[i] = kb ^ 0x36;
-      }
-      const inner = new Uint8Array(blockSize + msgBytes.length);
-      inner.set(iKey); inner.set(msgBytes, blockSize);
-      const innerHash = sha1Bytes(inner);
-      const outer = new Uint8Array(blockSize + 20);
-      outer.set(oKey); outer.set(innerHash, blockSize);
-      return sha1Bytes(outer);
-    }
-
-    function computeTOTP(secret, stepOffset = 0) {
-      const keyBytes = base32ToBytes(secret);
-      const counter = Math.floor(Date.now() / 1000 / 30) + stepOffset;
-      const msg = new Uint8Array(8);
-      const view = new DataView(msg.buffer);
-      view.setUint32(4, counter >>> 0, false);
-      const hash = hmacSha1(keyBytes, msg);
-      const offset = hash[hash.length - 1] & 0x0f;
-      const bin = ((hash[offset] & 0x7f) << 24) | ((hash[offset + 1] & 0xff) << 16) | ((hash[offset + 2] & 0xff) << 8) | (hash[offset + 3] & 0xff);
-      return (bin % 1000000).toString().padStart(6, '0');
-    }
-
-    function verifyTOTPCode(secret, inputCode) {
-      const clean = (inputCode || '').replace(/\s+/g, '');
-      if (clean.length !== 6) return false;
-      return clean === computeTOTP(secret, 0) || clean === computeTOTP(secret, -1) || clean === computeTOTP(secret, 1);
-    }
-
-    function get2FAConfig(email) {
-      if (!email) return null;
-      return safeStorageGet('life_os_2fa_' + email.toLowerCase(), null);
-    }
-
-    function update2FABadgeUI() {
-      const badge = document.getElementById('diag-2fa-badge');
-      const btn = document.getElementById('btn-configure-2fa');
-      const email = currentUser ? currentUser.email : null;
-      const cfg = get2FAConfig(email);
-      if (badge && btn) {
-        if (cfg && cfg.enabled) {
-          badge.innerText = 'ACTIVE 🛡️';
-          badge.className = 'text-[10px] px-2 py-0.5 rounded-md font-extrabold uppercase bg-emerald-100 text-emerald-700';
-          btn.innerText = '⚙️ Manage Google Authenticator';
-        } else {
-          badge.innerText = 'OFF';
-          badge.className = 'text-[10px] px-2 py-0.5 rounded-md font-extrabold uppercase bg-slate-200 text-slate-600';
-          btn.innerText = '🔐 Set Up Google Authenticator';
-        }
-      }
-    }
-
-    function open2FAModal(mode = 'setup', loginEmail = null) {
-      const modal = document.getElementById('modal-2fa');
-      const setupView = document.getElementById('twofa-setup-view');
-      const loginView = document.getElementById('twofa-login-view');
-
-      if (mode === 'login') {
-        setupView.classList.add('hidden');
-        loginView.classList.remove('hidden');
-        document.getElementById('twofa-login-email').innerText = loginEmail || '';
-        document.getElementById('twofa-login-input').value = '';
-      } else {
-        loginView.classList.add('hidden');
-        setupView.classList.remove('hidden');
-        const email = currentUser ? currentUser.email : 'user@lifeos.app';
-        const existing = get2FAConfig(email);
-        pending2FASecret = (existing && existing.secret) ? existing.secret : generateBase32Secret(16);
-        const otpauth = `otpauth://totp/LIFE%20OS:${encodeURIComponent(email)}?secret=${pending2FASecret}&issuer=LIFE%20OS`;
-        document.getElementById('twofa-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(otpauth)}`;
-        document.getElementById('twofa-secret-display').innerText = pending2FASecret;
-        document.getElementById('twofa-verify-input').value = '';
-        const disableBtn = document.getElementById('btn-disable-2fa');
-        if (disableBtn) {
-          if (existing && existing.enabled) disableBtn.classList.remove('hidden');
-          else disableBtn.classList.add('hidden');
-        }
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function close2FAModal() {
-      document.getElementById('modal-2fa').classList.add('hidden');
-    }
-
-    function copy2FASecret() {
-      if (!pending2FASecret) return;
-      if (navigator.clipboard) navigator.clipboard.writeText(pending2FASecret).catch(() => {});
-      showToast('Copied Google Authenticator key: ' + pending2FASecret);
-    }
-
-    function verifyAndEnable2FA() {
-      const code = document.getElementById('twofa-verify-input').value.trim();
-      const email = currentUser ? currentUser.email : 'user@lifeos.app';
-      if (!verifyTOTPCode(pending2FASecret, code)) {
-        showToast('❌ Invalid 6-digit code. Check Google Authenticator and try again.');
-        return;
-      }
-      safeStorageSet('life_os_2fa_' + email.toLowerCase(), { enabled: true, secret: pending2FASecret, enabledAt: Date.now() });
-      update2FABadgeUI();
-      close2FAModal();
-      logUserActivity('enable_2fa', 'general', 'Enabled Google Authenticator 2FA for personalized vault');
-      showToast('🛡️ Google Authenticator 2FA Enabled!');
-    }
-
-    function disable2FA() {
-      const email = currentUser ? currentUser.email : null;
-      if (email) {
-        safeStorageSet('life_os_2fa_' + email.toLowerCase(), { enabled: false, secret: null });
-      }
-      update2FABadgeUI();
-      close2FAModal();
-      showToast('Google Authenticator 2FA disabled.');
-    }
-
-    function verify2FALoginCode() {
-      if (!pending2FALogin) return;
-      const code = document.getElementById('twofa-login-input').value.trim();
-      const cfg = get2FAConfig(pending2FALogin.user.email);
-      if (!cfg || !verifyTOTPCode(cfg.secret, code)) {
-        showToast('❌ Incorrect Google Authenticator code.');
-        return;
-      }
-      const { user, rememberMe } = pending2FALogin;
-      pending2FALogin = null;
-      close2FAModal();
-      completeLoginSession(user, rememberMe);
-    }
-
     function openAuthModal() {
       updateUserUI();
-      update2FABadgeUI();
+      renderAdminApprovalPanel();
       document.getElementById('modal-auth').classList.remove('hidden');
     }
     function closeAuthModal() {
@@ -2724,7 +2663,7 @@
 
     function toggleHabitCheck(habitId) {
       sevenHabitsState.checks[habitId] = !sevenHabitsState.checks[habitId];
-      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      safeStorageSet(userKey('seven_habits'), sevenHabitsState);
       const h = SEVEN_HABITS_DEF.find(x => x.id === habitId);
       renderSevenHabitsUI();
       logUserActivity('seven_habits', 'habit', `${sevenHabitsState.checks[habitId] ? 'Completed' : 'Unchecked'} Habit ${h.num}: ${h.title}`);
@@ -2737,7 +2676,7 @@
       sevenHabitsState.renewal[dimId] = !sevenHabitsState.renewal[dimId];
       const all4 = RENEWAL_DIMS.every(d => sevenHabitsState.renewal[d.id]);
       if (all4) sevenHabitsState.checks.h7 = true;
-      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      safeStorageSet(userKey('seven_habits'), sevenHabitsState);
       renderSevenHabitsUI();
       logUserActivity('sharpen_saw', 'habit', `Updated Sharpen the Saw: ${dimId.toUpperCase()}`);
       showToast(`🪓 Sharpen the Saw (${dimId}) updated!`);
@@ -2748,7 +2687,7 @@
       if (!val) return;
       sevenHabitsState.mission = val;
       sevenHabitsState.checks.h2 = true;
-      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      safeStorageSet(userKey('seven_habits'), sevenHabitsState);
       renderSevenHabitsUI();
       logUserActivity('mission_saved', 'habit', 'Updated Habit 2 Personal Mission Statement');
       showToast('🎯 Personal Mission Statement saved!');
@@ -2766,9 +2705,9 @@
         actionText: 'Complete Big Rock'
       };
       lifeItems.unshift(newItem);
-      safeStorageSet('life_os_items', lifeItems);
+      safeStorageSet(userKey('items'), lifeItems);
       sevenHabitsState.checks.h3 = true;
-      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      safeStorageSet(userKey('seven_habits'), sevenHabitsState);
       renderAllItems();
       renderSevenHabitsUI();
       logUserActivity('add_q2_rock', 'habit', 'Added Quadrant II Big Rock via 7 Habits Studio');
