@@ -308,9 +308,9 @@
           </button>
         </div>
 
-        <button onclick="handleSocialAuth('Guest')" class="w-full py-1.5 text-center text-xs text-slate-300 hover:text-white underline">
-          Continue as Guest (No Login Required)
-        </button>
+        <div class="text-center text-[10px] text-slate-300 pt-1">
+          🛡️ New sign-ups require Admin approval for private workspace access
+        </div>
       </div>
 
       <div class="text-center text-[10px] text-slate-400 py-1 z-10">
@@ -1224,12 +1224,14 @@
       user: { name: accounts[ADMIN_EMAIL]?.name || 'John Doe (Admin)', email: ADMIN_EMAIL, role: 'admin' }
     });
 
+    let currentUser = authSession.isLoggedIn ? authSession.user : null;
+
     function userKey(suffix, emailOverride = null) {
       const em = (emailOverride || (currentUser && currentUser.email) || ADMIN_EMAIL).toLowerCase();
       return `life_os_u_${em}_${suffix}`;
     }
 
-    let lifeItems = safeStorageGet(userKey('items', authSession.user?.email), [...DEFAULT_ITEMS]);
+    let lifeItems = safeStorageGet(userKey('items', currentUser?.email), [...DEFAULT_ITEMS]);
     let activeSocialProvider = 'Google';
 
     function loadUserWorkspace(email) {
@@ -1250,7 +1252,6 @@
       renderSevenHabitsUI();
     }
 
-    let currentUser = authSession.isLoggedIn ? authSession.user : null;
     let activeFilter = 'all';
     let isEvening = true;
     let currentDetailItem = null;
@@ -1262,7 +1263,13 @@
     // Auto-Login on Startup
     function initAutoLogin() {
       if (authSession && authSession.isLoggedIn && authSession.rememberMe && authSession.user) {
+        const acc = accounts[authSession.user.email];
+        if (acc && acc.status === 'pending') {
+          switchScreen('onboarding', false);
+          return;
+        }
         currentUser = authSession.user;
+        loadUserWorkspace(currentUser.email);
         updateUserUI();
         switchScreen('dashboard', false);
       } else {
@@ -1292,6 +1299,18 @@
         closeForgotPasswordModal();
         return;
       }
+      if (!document.getElementById('modal-7habits').classList.contains('hidden')) {
+        closeSevenHabitsModal();
+        return;
+      }
+      if (!document.getElementById('modal-social-auth').classList.contains('hidden')) {
+        closeSocialModal();
+        return;
+      }
+      if (!document.getElementById('modal-pending-approval').classList.contains('hidden')) {
+        closePendingModal();
+        return;
+      }
       if (!document.getElementById('drawer-ai').classList.contains('translate-x-full')) {
         toggleAIDrawer();
         return;
@@ -1310,6 +1329,9 @@
         closeDetailModal();
         closeAuthModal();
         closeForgotPasswordModal();
+        closeSevenHabitsModal();
+        closeSocialModal();
+        closePendingModal();
         if (!document.getElementById('drawer-ai').classList.contains('translate-x-full')) {
           toggleAIDrawer();
         }
@@ -1625,13 +1647,19 @@
       }
 
       if (!accounts[email]) {
-        accounts[email] = { name: 'User', password: newPassword, email: email };
+        accounts[email] = { name: 'User', password: newPassword, email: email, provider: 'Email', role: 'user', status: 'pending', createdAt: Date.now() };
       } else {
         accounts[email].password = newPassword;
       }
       safeStorageSet('life_os_accounts', accounts);
 
-      currentUser = { name: accounts[email].name, email: email };
+      if (accounts[email].status === 'pending') {
+        closeForgotPasswordModal();
+        showPendingApprovalModal(email, accounts[email].name);
+        return;
+      }
+
+      currentUser = { name: accounts[email].name, email: email, role: accounts[email].role || 'user' };
       authSession = {
         isLoggedIn: true,
         rememberMe: true,
@@ -1640,6 +1668,7 @@
       };
       safeStorageSet('life_os_auth_session', authSession);
 
+      loadUserWorkspace(email);
       closeForgotPasswordModal();
       updateUserUI();
       showToast('Password updated! Signed in automatically.');
@@ -1840,7 +1869,7 @@
     // =========================================================================
     // OPEN-SOURCE AI ACTIVITY MONITOR & RECOMMENDATION ENGINE
     // =========================================================================
-    let activityLogs = safeStorageGet('life_os_activity_log', [
+    let activityLogs = safeStorageGet(userKey('activity_log'), [
       { id: 'act-init-1', type: 'view_pillar', pillar: 'docs', detail: 'Inspected Intl Driving Permit (Expiring in 18d)', timestamp: Date.now() - 360000 },
       { id: 'act-init-2', type: 'view_pillar', pillar: 'travel', detail: 'Checked Dubai → Amsterdam Flight EK147', timestamp: Date.now() - 180000 },
       { id: 'act-init-3', type: 'view_pillar', pillar: 'money', detail: 'Reviewed Auto Insurance Premium (-$140)', timestamp: Date.now() - 60000 }
@@ -1852,7 +1881,7 @@
       model: 'llama3.2:latest'
     });
 
-    let dismissedRecs = safeStorageGet('life_os_dismissed_recs', []);
+    let dismissedRecs = safeStorageGet(userKey('dismissed_recs'), []);
 
     function logUserActivity(type, pillar = 'general', detail = '', skipSync = false) {
       const entry = {
@@ -2562,7 +2591,7 @@
       { id: 'spiritual', label: 'Spiritual', icon: '🧘' }
     ];
 
-    let sevenHabitsState = safeStorageGet('life_os_seven_habits', {
+    let sevenHabitsState = safeStorageGet(userKey('seven_habits'), {
       mission: "Lead with integrity, protect my family's peace, and invest daily in health & deep work.",
       checks: { h1: true, h2: true, h3: false, h4: false, h5: false, h6: false, h7: false },
       renewal: { physical: true, mental: false, social: false, spiritual: false }
