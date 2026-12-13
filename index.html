@@ -516,6 +516,45 @@
             </div>
           </div>
 
+          <!-- 2.6 THE 7 HABITS OF HIGHLY EFFECTIVE PEOPLE COMPASS -->
+          <div class="glass-card p-4 rounded-3xl space-y-3 border-amber-300/60 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm">🧭</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-900">
+                  7 Habits Effectiveness Compass
+                </span>
+              </div>
+              <button onclick="openSevenHabitsModal()" class="text-[10px] font-bold text-amber-800 bg-amber-100/90 hover:bg-amber-200/80 px-2.5 py-0.5 rounded-lg border border-amber-200 transition">
+                7 Habits Studio ›
+              </button>
+            </div>
+
+            <!-- Mission Statement Preview (Habit 2) -->
+            <div onclick="openSevenHabitsModal()" class="p-2.5 rounded-2xl bg-slate-900 text-white cursor-pointer hover:bg-slate-800 transition">
+              <div class="flex items-center justify-between text-[9px] font-extrabold uppercase tracking-wider text-amber-400">
+                <span>Habit 2 • Personal Mission</span>
+                <span id="habits-score-badge" class="font-mono text-emerald-400">0/7 Today</span>
+              </div>
+              <p id="dashboard-mission-preview" class="text-[11px] text-slate-200 italic mt-1 line-clamp-2">
+                "Lead with integrity, protect my family's peace, and invest daily in health & deep work."
+              </p>
+            </div>
+
+            <!-- Quick 7 Habits Interactive Pills -->
+            <div id="dashboard-7habits-grid" class="grid grid-cols-1 gap-1.5">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Sharpen the Saw (Habit 7) 4-Dimension Mini Bar -->
+            <div class="pt-1 border-t border-slate-200/70 flex items-center justify-between text-[10px]">
+              <span class="font-bold text-slate-500">🪓 Sharpen the Saw:</span>
+              <div class="flex gap-1" id="dashboard-renewal-pills">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
       </div>
 
       <!-- FLOATING FROSTED BOTTOM DOCK -->
@@ -981,6 +1020,81 @@
     <div id="toast" class="fixed bottom-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none px-4 py-2.5 rounded-2xl bg-slate-950 text-white text-xs font-bold shadow-2xl border border-slate-800 flex items-center gap-2">
       <span id="toast-icon">✨</span>
       <span id="toast-text">Notification</span>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- MODAL: 7 HABITS OF HIGHLY EFFECTIVE PEOPLE STUDIO                         -->
+    <!-- ========================================================================= -->
+    <div id="modal-7habits" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🧭</span>
+            <div>
+              <h3 class="text-sm font-black text-slate-900 leading-none">7 Habits Studio</h3>
+              <span class="text-[10px] font-bold text-amber-700">Stephen Covey Effectiveness System</span>
+            </div>
+          </div>
+          <button onclick="closeSevenHabitsModal()" class="text-slate-400 hover:text-slate-900 font-bold text-sm">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs custom-scroll">
+          <!-- Habit 2: Personal Mission Statement -->
+          <div class="p-3 rounded-2xl bg-slate-900 text-white space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Habit 2: Begin with the End in Mind</span>
+              <span class="text-[10px] font-mono text-emerald-400" id="modal-habits-pct">0%</span>
+            </div>
+            <textarea id="input-mission-statement" rows="2" placeholder="Write your Personal Mission Statement..."
+              class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+            <button onclick="saveMissionStatement()" class="w-full py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] transition">
+              Save Personal Mission
+            </button>
+          </div>
+
+          <!-- Habit 3: Put First Things First (Quadrant Matrix) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Habit 3: Priority Matrix (Focus on Q2)</span>
+              <button onclick="addQ2BigRock()" class="text-[10px] font-bold text-indigo-600 hover:underline">+ Add Q2 Big Rock</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[10px]">
+              <div class="p-2.5 rounded-2xl bg-rose-50 border border-rose-200 space-y-1">
+                <div class="font-black text-rose-700">Q1: Urgent & Important</div>
+                <div class="text-slate-600" id="q1-count">Manage crises & deadlines</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-300 space-y-1 shadow-sm">
+                <div class="font-black text-emerald-800">Q2: Focus & Growth ★</div>
+                <div class="text-slate-700" id="q2-count">Planning, health, relationships</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-1">
+                <div class="font-black text-amber-800">Q3: Urgent, Not Imp.</div>
+                <div class="text-slate-600">Delegate or minimize</div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-slate-100 border border-slate-200 space-y-1">
+                <div class="font-black text-slate-600">Q4: Not Urgent/Imp.</div>
+                <div class="text-slate-500">Eliminate distractions</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Habit 7: Sharpen the Saw (4 Dimensions) -->
+          <div class="space-y-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Habit 7: Sharpen the Saw (Daily Renewal)</span>
+            <div class="grid grid-cols-2 gap-1.5" id="modal-renewal-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- All 7 Habits Daily Mastery Checklist -->
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">All 7 Habits Daily Check-in</span>
+            <div class="space-y-1.5" id="modal-7habits-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
   </div>
@@ -1992,6 +2106,10 @@
         return '🎁 <strong>People Context</strong>: Snehal\'s 30th birthday is in 12 days (Oct 16). Specialty coffee gift parcel is ordered and tracked.';
       } else if (q.includes('home') || q.includes('macbook') || q.includes('warranty')) {
         return '🏠 <strong>Home & Assets</strong>: MacBook Pro AppleCare+ warranty expires in 7 days (Oct 11). 2 other active warranties registered.';
+      } else if (q.includes('7 habit') || q.includes('seven habit') || q.includes('covey') || q.includes('mission') || q.includes('quadrant') || q.includes('sharpen')) {
+        const doneCount = Object.values(sevenHabitsState.checks || {}).filter(Boolean).length;
+        const renewCount = Object.values(sevenHabitsState.renewal || {}).filter(Boolean).length;
+        return `🧭 <strong>7 Habits Coach</strong>: You've completed <strong>${doneCount}/7 habits</strong> and <strong>${renewCount}/4 Sharpen the Saw</strong> dimensions today.<br>• Mission: <em>"${sevenHabitsState.mission}"</em><br>• Tip: Protect Quadrant II (Important, Not Urgent) before checking Q3 interruptions.`;
       } else if (q.includes('habit') || q.includes('streak') || q.includes('cardio')) {
         return '🧠 <strong>Habits & Me</strong>: Day 14/30 Zone 2 Cardio scheduled for 6:30 PM. Current active streak: 13 days 🔥.';
       } else {
@@ -2196,6 +2314,186 @@
       }, duration);
     }
 
+    // =========================================================================
+    // THE 7 HABITS OF HIGHLY EFFECTIVE PEOPLE CONTROLLER
+    // =========================================================================
+    const SEVEN_HABITS_DEF = [
+      { id: 'h1', num: 1, title: 'Be Proactive', sub: 'Focus on your Circle of Influence', icon: '⚡' },
+      { id: 'h2', num: 2, title: 'Begin with the End in Mind', sub: 'Align actions with your Mission', icon: '🎯' },
+      { id: 'h3', num: 3, title: 'Put First Things First', sub: 'Prioritize Quadrant II Big Rocks', icon: '🪨' },
+      { id: 'h4', num: 4, title: 'Think Win-Win', sub: 'Seek mutual benefit in relationships', icon: '🤝' },
+      { id: 'h5', num: 5, title: 'Seek First to Understand', sub: 'Listen empathically before speaking', icon: '👂' },
+      { id: 'h6', num: 6, title: 'Synergize', sub: 'Value differences & collaborate', icon: '✨' },
+      { id: 'h7', num: 7, title: 'Sharpen the Saw', sub: 'Renew Body, Mind, Heart & Spirit', icon: '🪓' }
+    ];
+
+    const RENEWAL_DIMS = [
+      { id: 'physical', label: 'Physical', icon: '🏃' },
+      { id: 'mental', label: 'Mental', icon: '📚' },
+      { id: 'social', label: 'Social', icon: '❤️' },
+      { id: 'spiritual', label: 'Spiritual', icon: '🧘' }
+    ];
+
+    let sevenHabitsState = safeStorageGet('life_os_seven_habits', {
+      mission: "Lead with integrity, protect my family's peace, and invest daily in health & deep work.",
+      checks: { h1: true, h2: true, h3: false, h4: false, h5: false, h6: false, h7: false },
+      renewal: { physical: true, mental: false, social: false, spiritual: false }
+    });
+
+    function renderSevenHabitsUI() {
+      const doneCount = Object.values(sevenHabitsState.checks || {}).filter(Boolean).length;
+      const pct = Math.round((doneCount / 7) * 100);
+
+      const badge = document.getElementById('habits-score-badge');
+      if (badge) badge.innerText = `${doneCount}/7 Today (${pct}%)`;
+
+      const pctEl = document.getElementById('modal-habits-pct');
+      if (pctEl) pctEl.innerText = `${pct}% Effective`;
+
+      const preview = document.getElementById('dashboard-mission-preview');
+      if (preview) preview.innerText = `"${sevenHabitsState.mission}"`;
+
+      const missionInput = document.getElementById('input-mission-statement');
+      if (missionInput && document.activeElement !== missionInput) {
+        missionInput.value = sevenHabitsState.mission;
+      }
+
+      // Dashboard compact 7 habits list (show top 3 unchecked or first 3)
+      const dashGrid = document.getElementById('dashboard-7habits-grid');
+      if (dashGrid) {
+        const sorted = [...SEVEN_HABITS_DEF].sort((a, b) => (sevenHabitsState.checks[a.id] ? 1 : 0) - (sevenHabitsState.checks[b.id] ? 1 : 0));
+        dashGrid.innerHTML = sorted.slice(0, 3).map(h => {
+          const checked = !!sevenHabitsState.checks[h.id];
+          return `
+            <div onclick="toggleHabitCheck('${h.id}')" class="p-2 rounded-2xl border flex items-center justify-between cursor-pointer transition ${checked ? 'bg-emerald-50/90 border-emerald-200 text-emerald-900' : 'bg-white/85 border-white hover:border-amber-300 text-slate-800'}">
+              <div class="flex items-center gap-2 overflow-hidden">
+                <span class="w-5 h-5 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 ${checked ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700'}">${checked ? '✓' : h.num}</span>
+                <div class="overflow-hidden">
+                  <div class="text-[11px] font-bold truncate ${checked ? 'line-through opacity-75' : ''}">${h.title}</div>
+                  <div class="text-[9px] text-slate-400 truncate">${h.sub}</div>
+                </div>
+              </div>
+              <span class="text-xs shrink-0">${h.icon}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Dashboard Sharpen the Saw pills
+      const renewPills = document.getElementById('dashboard-renewal-pills');
+      if (renewPills) {
+        renewPills.innerHTML = RENEWAL_DIMS.map(d => {
+          const active = !!sevenHabitsState.renewal[d.id];
+          return `<button onclick="toggleRenewalDim('${d.id}')" title="${d.label}" class="px-1.5 py-0.5 rounded-lg text-[10px] font-bold border transition ${active ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'}">${d.icon}</button>`;
+        }).join('');
+      }
+
+      // Modal full 7 habits list
+      const modalList = document.getElementById('modal-7habits-list');
+      if (modalList) {
+        modalList.innerHTML = SEVEN_HABITS_DEF.map(h => {
+          const checked = !!sevenHabitsState.checks[h.id];
+          return `
+            <div onclick="toggleHabitCheck('${h.id}')" class="p-2.5 rounded-2xl border flex items-center justify-between cursor-pointer transition ${checked ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200/80 hover:bg-white'}">
+              <div class="flex items-center gap-2.5">
+                <span class="w-6 h-6 rounded-xl flex items-center justify-center text-[11px] font-black ${checked ? 'bg-emerald-500 text-white' : 'bg-slate-900 text-white'}">${checked ? '✓' : h.num}</span>
+                <div>
+                  <div class="text-xs font-bold text-slate-900 ${checked ? 'line-through opacity-70' : ''}">${h.title}</div>
+                  <div class="text-[10px] text-slate-500">${h.sub}</div>
+                </div>
+              </div>
+              <span class="text-sm">${h.icon}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Modal Sharpen the Saw 4-dimension grid
+      const modalRenew = document.getElementById('modal-renewal-grid');
+      if (modalRenew) {
+        modalRenew.innerHTML = RENEWAL_DIMS.map(d => {
+          const active = !!sevenHabitsState.renewal[d.id];
+          return `
+            <button onclick="toggleRenewalDim('${d.id}')" class="p-2 rounded-xl border text-left flex items-center justify-between transition ${active ? 'bg-emerald-50 border-emerald-300 text-emerald-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-white'}">
+              <span>${d.icon} ${d.label}</span>
+              <span class="text-[10px]">${active ? '✓' : '+'}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Quadrant counts from live lifeItems
+      const q1El = document.getElementById('q1-count');
+      const q2El = document.getElementById('q2-count');
+      if (q1El && q2El) {
+        const q1 = lifeItems.filter(i => i.subtext && (i.subtext.toLowerCase().includes('expir') || i.subtext.toLowerCase().includes('priority 1') || i.subtext.toLowerCase().includes('7d'))).length;
+        const q2 = lifeItems.filter(i => i.pillar === 'habit' || i.pillar === 'people' || (i.subtext && i.subtext.includes('Q2'))).length;
+        q1El.innerText = `${q1} urgent items active`;
+        q2El.innerText = `${q2} high-leverage Q2 items`;
+      }
+    }
+
+    function toggleHabitCheck(habitId) {
+      sevenHabitsState.checks[habitId] = !sevenHabitsState.checks[habitId];
+      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      const h = SEVEN_HABITS_DEF.find(x => x.id === habitId);
+      renderSevenHabitsUI();
+      logUserActivity('seven_habits', 'habit', `${sevenHabitsState.checks[habitId] ? 'Completed' : 'Unchecked'} Habit ${h.num}: ${h.title}`);
+      if (sevenHabitsState.checks[habitId]) {
+        showToast(`🧭 Habit ${h.num} Completed: ${h.title}!`);
+      }
+    }
+
+    function toggleRenewalDim(dimId) {
+      sevenHabitsState.renewal[dimId] = !sevenHabitsState.renewal[dimId];
+      const all4 = RENEWAL_DIMS.every(d => sevenHabitsState.renewal[d.id]);
+      if (all4) sevenHabitsState.checks.h7 = true;
+      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      renderSevenHabitsUI();
+      logUserActivity('sharpen_saw', 'habit', `Updated Sharpen the Saw: ${dimId.toUpperCase()}`);
+      showToast(`🪓 Sharpen the Saw (${dimId}) updated!`);
+    }
+
+    function saveMissionStatement() {
+      const val = (document.getElementById('input-mission-statement').value || '').trim();
+      if (!val) return;
+      sevenHabitsState.mission = val;
+      sevenHabitsState.checks.h2 = true;
+      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      renderSevenHabitsUI();
+      logUserActivity('mission_saved', 'habit', 'Updated Habit 2 Personal Mission Statement');
+      showToast('🎯 Personal Mission Statement saved!');
+    }
+
+    function addQ2BigRock() {
+      const newItem = {
+        id: 'q2-' + Date.now(),
+        pillar: 'habit',
+        title: 'Q2 Big Rock: Weekly Deep Planning & Family Time',
+        subtext: 'Q2 Focus',
+        date: 'This Week',
+        icon: '🪨',
+        desc: 'Habit 3 (Put First Things First): High-leverage Quadrant II investment.',
+        actionText: 'Complete Big Rock'
+      };
+      lifeItems.unshift(newItem);
+      safeStorageSet('life_os_items', lifeItems);
+      sevenHabitsState.checks.h3 = true;
+      safeStorageSet('life_os_seven_habits', sevenHabitsState);
+      renderAllItems();
+      renderSevenHabitsUI();
+      logUserActivity('add_q2_rock', 'habit', 'Added Quadrant II Big Rock via 7 Habits Studio');
+      showToast('🪨 Added Q2 Big Rock to your Life Queue!');
+    }
+
+    function openSevenHabitsModal() {
+      renderSevenHabitsUI();
+      document.getElementById('modal-7habits').classList.remove('hidden');
+    }
+    function closeSevenHabitsModal() {
+      document.getElementById('modal-7habits').classList.add('hidden');
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initAutoLogin();
       renderAllItems();
@@ -2208,6 +2506,7 @@
         if (modelInput) modelInput.value = ossConfig.model;
       }
       updateAIMonitorAndRecommendations();
+      renderSevenHabitsUI();
     });
   </script>
 </body>
